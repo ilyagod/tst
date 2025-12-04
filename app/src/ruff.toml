@@ -1,0 +1,42 @@
+line-length = 120
+target-version = "py312"
+fix = true
+
+select = [
+    "E",      # pycodestyle
+    "F",      # pyflakes
+    "W",      # pycodestyle warnings
+    "I",      # isort (built-in)
+    "UP",     # pyupgrade
+    "B",      # flake8-bugbear
+    "DJ",     # flake8-django
+    "N",      # pep8-naming
+    "C4",     # flake8-comprehensions
+    "SIM",    # simplify
+    "RUF",    # ruff-specific
+]
+
+ignore = [
+    "E203",
+    "E266",
+    "N803",
+    "N806",
+    "RUF001",
+]
+
+exclude = [
+    "migrations/",
+    "venv/",
+    ".venv/",
+    "node_modules/",
+    "staticfiles/",
+    "build/",
+]
+
+[per-file-ignores]
+"**/migrations/*.py" = ["ALL"]
+
+[isort]
+known-first-party = ["app", "project"]
+combine-as-imports = true
+force-sort-within-sections = true

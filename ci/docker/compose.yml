@@ -1,0 +1,79 @@
+---
+
+x-backend-env: &backend-env
+  DSN__DATABASE: postgresql://school:school@school-psql:5432/school
+  DSN__REDIS__CELERY: redis://school-redis:6379/1
+
+x-backend: &backend
+  build:
+    context: ../../
+    dockerfile: ci/docker/python/Dockerfile
+  volumes:
+    - ../../app/src:/app
+  depends_on:
+    school-psql:
+      condition: service_healthy
+    school-redis:
+      condition: service_healthy
+  environment:
+    <<: *backend-env
+  env_file:
+    - .env
+  networks:
+    - school
+
+services:
+  school-backend:
+    container_name: school-backend
+    <<: *backend
+    ports:
+      - 8000:8000
+    expose:
+      - 8000
+    command: /start-app
+
+  school-celery-worker:
+    container_name: school-celery-worker
+    <<: *backend
+    command: /start-celery-worker
+
+
+  school-psql:
+    container_name: school-psql
+    networks:
+      - school
+    image: postgres:18.1-alpine
+    shm_size: 1g
+    volumes:
+      - school-psql-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: school
+      POSTGRES_PASSWORD: school
+      POSTGRES_DB: school
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U school"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  school-redis:
+    container_name: school-redis
+    networks:
+      - school
+    image: redis:8.4.0-alpine
+    volumes:
+      - school-redis-data:/data"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli", "ping"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+
+networks:
+  school:
+    external: true
+
+volumes:
+  school-psql-data: {}
+  school-redis-data: {}
